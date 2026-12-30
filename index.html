@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
+<title>AI 모델 티어 보드</title>
+<meta name="description" content="모델을 티어에 놓고, 둘씩 비교해 투표하고, 순위가 바뀐 이력을 남기는 정적 웹 페이지">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./src/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#board">보드로 건너뛰기</a>
+<header class="top">
+  <div class="heading">
+    <h1><label class="sr" for="title">보드 제목</label><input id="title" maxlength="30" autocomplete="off" spellcheck="false"></h1>
+    <p id="sample-note" class="note" hidden>예시 데이터 · 실제 평가 아님</p>
+  </div>
+  <p class="tally"><strong id="total">0표</strong><span>둘씩 비교한 표</span></p>
+</header>
+<nav class="tools" aria-label="보드 도구">
+  <button type="button" id="vote-toggle" class="primary" aria-expanded="false" aria-controls="duel">투표하기</button>
+  <button type="button" id="add">모델 추가</button>
+  <button type="button" id="undo">되돌리기</button>
+  <button type="button" id="redo">다시 하기</button>
+  <button type="button" id="share">공유 링크</button>
+  <details id="more" class="menu">
+    <summary>더 보기</summary>
+    <div class="menu-list">
+      <button type="button" id="png">보드 PNG 저장</button>
+      <button type="button" id="png-history">이력 PNG 저장</button>
+      <button type="button" id="json-out">JSON 내보내기</button>
+      <button type="button" id="json-in">JSON 가져오기</button>
+      <button type="button" id="clear-votes">표 모두 지우기</button>
+      <button type="button" id="new">빈 보드로 시작</button>
+      <button type="button" id="sample">예시 보드 불러오기</button>
+    </div>
+  </details>
+  <button type="button" id="theme" class="end">어두운 화면</button>
+  <input type="file" id="file" accept="application/json,.json" hidden>
+</nav>
+
+<section id="duel" class="duel" aria-labelledby="duel-title" hidden>
+  <div class="duel-head">
+    <h2 id="duel-title">둘 중 뭐가 나아?</h2>
+    <button type="button" id="duel-close">투표 닫기</button>
+  </div>
+  <div class="pair">
+    <button type="button" id="pick-a" class="pick"></button>
+    <button type="button" id="pick-b" class="pick"></button>
+  </div>
+  <div class="duel-foot">
+    <button type="button" id="skip">건너뛰기</button>
+    <label><input type="checkbox" id="auto" checked> 투표할 때마다 순위에 반영</label>
+    <button type="button" id="settle">투표 결과로 순위 정하기</button>
+  </div>
+  <p class="hint">키보드는 ← 왼쪽, → 오른쪽, ↓ 건너뛰기. 3표 이상 받은 모델만 투표로 움직여요.</p>
+</section>
+
+<main>
+  <div id="board" class="board" role="group" aria-label="티어 보드" aria-describedby="keys" tabindex="-1"></div>
+  <p id="keys" class="hint keys">카드를 끌어서 옮겨요. 터치는 길게 누른 뒤 끌어요. 키보드는 화살표로 카드를 고르고, 스페이스로 들고, 화살표로 옮긴 뒤 스페이스로 놓아요. Enter를 누르면 한 줄 평이 열려요.</p>
+  <section class="log" aria-labelledby="log-title">
+    <h2 id="log-title">변경 이력</h2>
+    <ol id="log"></ol>
+  </section>
+</main>
+
+<dialog id="card-dialog" aria-labelledby="card-title">
+  <form method="dialog" id="card-form">
+    <h2 id="card-title">모델</h2>
+    <label>이름<input id="card-name" maxlength="24" required autocomplete="off"></label>
+    <label>한 줄 평<input id="card-review" maxlength="120" autocomplete="off"></label>
+    <fieldset id="card-zones"><legend>자리</legend></fieldset>
+    <p id="card-proof" class="proof"></p>
+    <ol id="card-log" class="card-log"></ol>
+    <div class="row">
+      <button type="submit" class="primary" id="card-save">저장</button>
+      <button type="button" id="card-cancel">닫기</button>
+      <button type="button" id="card-remove" class="danger end">삭제</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="share-dialog" aria-labelledby="share-title">
+  <h2 id="share-title">공유 링크</h2>
+  <p>보드 전체가 이 주소 안에 들어 있어요. 링크를 받은 사람은 한 줄 평과 이력까지 볼 수 있어요.</p>
+  <label>주소<input id="share-url" readonly></label>
+  <div class="row">
+    <button type="button" class="primary" id="share-copy">복사</button>
+    <button type="button" id="share-close">닫기</button>
+  </div>
+</dialog>
+
+<p id="toast" class="toast" role="status" aria-live="polite"></p>
+<p id="live" class="sr" aria-live="assertive"></p>
+</body>
+</html>
